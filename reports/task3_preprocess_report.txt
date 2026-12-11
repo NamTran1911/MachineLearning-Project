@@ -1,0 +1,52 @@
+BÁO CÁO KIỂM CHỨNG TIỀN XỬ LÝ DỮ LIỆU - TASK 3 (AMES HOUSING)
+
+==========================================================================================
+1. KÍCH THƯỚC MA TRẬN ĐẦU RA & CƠ CẤU CỘT SAU ENCODING
+==========================================================================================
+- Đầu vào gốc: 35 numeric + 19 ordinal + 25 nominal (24 Nominal + MSSubClass) = 79 features
+- Đầu ra sau Encoding: 35 (numeric scaled) + 19 (ordinal scaled) + 183 (One-Hot 0/1) = 237 cột đặc trưng
+- X_train shape: (1166, 237) | y_train shape: (1166,) (đơn vị: USD)
+- X_val   shape: (292, 237) | y_val   shape: (292,) (đơn vị: USD)
+- X_test  shape: (1459, 237)
+
+==========================================================================================
+2. KIỂM TRA TÍNH TOÀN VẸN SỐ HỌC (0 NaN, 0 Inf, DTYPE & ONE-HOT)
+==========================================================================================
+- X_train: dtype=float64, NaN=0, Inf=0, One-Hot unique values=[0.0, 1.0]
+- X_val  : dtype=float64, NaN=0, Inf=0, One-Hot unique values=[0.0, 1.0]
+- X_test : dtype=float64, NaN=0, Inf=0, One-Hot unique values=[0.0, 1.0]
+
+==========================================================================================
+3. KIỂM CHỨNG CHỐNG DATA LEAKAGE TRÊN 54 CỘT SCALED (35 NUMERIC + 19 ORDINAL)
+==========================================================================================
+- Train 80% (fit StandardScaler): min(mean)=-0.000000, max(mean)=0.000000 | min(std)=1.000000, max(std)=1.000000
+- Val   20% (transform only)    : min(mean)=-0.2061, max(mean)=0.1065 | min(std)=0.1432, max(std)=1.2292
+- Test      (transform only)    : min(mean)=-0.1045, max(mean)=0.0645 | min(std)=0.4667, max(std)=1.1543
+
+- Minh họa 6 cột tiêu biểu (3 Numeric + OverallQual + 2 Ordinal):
+     column  train_mean  train_std  val_mean  val_std  test_mean  test_std
+LotFrontage        -0.0        1.0   -0.0540   0.9459    -0.0590    0.9644
+    LotArea        -0.0        1.0   -0.0747   0.5536    -0.0753    0.4667
+  GrLivArea        -0.0        1.0   -0.1065   1.0493    -0.0699    0.9665
+OverallQual        -0.0        1.0   -0.0770   1.0594    -0.0266    1.0571
+  ExterQual        -0.0        1.0    0.0153   1.0052     0.0098    1.0271
+KitchenQual         0.0        1.0    0.0403   1.0240     0.0086    1.0032
+
+==========================================================================================
+4. KIỂM TRA XỬ LÝ GIÁ TRỊ LẠ (MSSubClass = 150 & UNSEEN CATEGORIES)
+==========================================================================================
+- Số cột One-Hot sinh ra cho MSSubClass từ Train 80%: 15
+  Danh sách: ['MSSubClass_120', 'MSSubClass_160', 'MSSubClass_180', 'MSSubClass_190', 'MSSubClass_20', 'MSSubClass_30', 'MSSubClass_40', 'MSSubClass_45', 'MSSubClass_50', 'MSSubClass_60', 'MSSubClass_70', 'MSSubClass_75', 'MSSubClass_80', 'MSSubClass_85', 'MSSubClass_90']
+- Dòng có MSSubClass = 150 trong test.csv: Id=[2819] -> Tổng vector One-Hot MSSubClass_* = [0.0] (kỳ vọng = 0.0, không lỗi)
+
+- Tổng hợp các cột có nhãn chỉ xuất hiện ở Val hoặc Test (đã xử lý an toàn thành all-0):
+    column  val_unknown_rows  test_unknown_rows
+  RoofMatl                 1                  0
+Electrical                 1                  0
+MSSubClass                 0                  1
+
+==========================================================================================
+5. BIẾN MỤC TIÊU SalePrice (GIỮ NGUYÊN THANG ĐO USD)
+==========================================================================================
+- y_train (n=1,166): Min=34,900 | Mean=181,457.09 | Median=165,000 | Max=745,000
+- y_val   (n=292): Min=35,311 | Mean=178,839.81 | Median=154,150 | Max=755,000

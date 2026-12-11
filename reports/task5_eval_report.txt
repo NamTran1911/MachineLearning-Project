@@ -1,0 +1,71 @@
+BÁO CÁO ĐÁNH GIÁ MÔ HÌNH CƠ SỞ & TRỰC QUAN HÓA - TASK 5 (GIAI ĐOẠN 1)
+
+==========================================================================================
+1. THÔNG TIN MÔ HÌNH ĐƯỢC NẠP TỪ ARTIFACT (.JOBLIB)
+==========================================================================================
+- Model Type: LinearRegression
+- Thời điểm huấn luyện: 2026-11-18T08:56:10
+- Tham số chia tập: VAL_SIZE=0.2, RANDOM_STATE=42 | Đơn vị mục tiêu: USD
+- Số mẫu đánh giá: Train 80% (sau lọc outlier) = 1,166 | Validation 20% = 292
+
+==========================================================================================
+2. BẢNG ĐỐI CHIẾU 6 CHỈ SỐ HỒI QUY (TRAIN 80% VS VALIDATION 20%)
+==========================================================================================
+  Metric      Unit      Train_80%        Val_20% Diff (Val - Train) Ratio (Val / Train)
+     MSE     USD^2 407,075,141.96 881,811,306.67     474,736,164.71              2.1662
+    RMSE       USD      20,176.10      29,695.31           9,519.20              1.4718
+     MAE       USD      14,283.08      19,716.26           5,433.18              1.3804
+MAPE_pct         %         8.7048        12.0427             3.3378              1.3834
+      R2     score         0.9319         0.8850            -0.0468              0.9497
+   RMSLE log_score         0.1227         0.1960             0.0734              1.5981
+
+- Chẩn đoán Overfitting sơ bộ:
+  * Tỷ lệ RMSE (Val / Train) = 1.472 (Val cao hơn Train $9,519.20 USD)
+  * Độ sụt giảm R² (Train - Val) = 0.0468
+  * RMSLE hợp lệ: Train=1166/1166, Val=292/292
+
+==========================================================================================
+3. PHÂN TÍCH PHẦN DƯ (RESIDUALS = TRUE - PRED) TRÊN VALIDATION 20%
+==========================================================================================
+- Min: $-94,794.37 | P05: $-44,396.47 | Median: $122.84 | Mean: $1,555.37 | P95: $47,189.73 | Max: $178,785.11
+- Std: $29,705.46 | Skewness: 1.1093
+
+--- Sai số Validation phân theo 3 phân khúc giá thực tế ---
+                      Segment  Count  RMSE (USD)  MAE (USD)  MAPE (%)  Mean_Bias (True-Pred)
+            1. Thấp (< $130k)     83    21164.60   15932.24     17.24                1955.95
+2. Trung bình ($130k - $214k)    141    23055.32   16596.28     10.27               -2847.67
+             3. Cao (> $214k)     68    46234.95   30804.34      9.37               10196.26
+
+==========================================================================================
+4. TOP 10 NGÔI NHÀ CÓ SAI SỐ TUYỆT ĐỐI LỚN NHẤT TRÊN VALIDATION 20%
+==========================================================================================
+  Id Neighborhood  OverallQual  GrLivArea  YearBuilt  SalePrice_True  SalePrice_Pred  Residual  Abs_Error  Pct_Error(%)
+ 692      NoRidge           10       4316       1994        755000.0       576214.89 178785.11  178785.11         23.68
+ 899      NridgHt            9       2364       2009        611657.0       469648.08 142008.92  142008.92         23.22
+1047      StoneBr            9       2868       2005        556581.0       423377.28 133203.72  133203.72         23.93
+ 589      ClearCr            5       1473       1968        143000.0       237794.37 -94794.37   94794.37         66.29
+1244      NridgHt           10       2076       2006        465000.0       381837.52  83162.48   83162.48         17.88
+ 582      NridgHt            8       2042       2008        253293.0       335052.41 -81759.41   81759.41         32.28
+  71        NAmes            7       2223       1973        244000.0       322142.48 -78142.48   78142.48         32.03
+1139      Mitchel            6       1567       1977        196000.0       271766.90 -75766.90   75766.90         38.66
+ 219      Crawfor            7       1954       1939        311500.0       236213.64  75286.36   75286.36         24.17
+ 775      NridgHt            8       1973       2006        395000.0       320888.39  74111.61   74111.61         18.76
+
+==========================================================================================
+5. BIỂU ĐỒ CHẨN ĐOÁN ĐÃ XUẤT (REPORTS/FIGURES/)
+==========================================================================================
+- C:\Users\Administrator\Downloads\ASM Machine Learning\reports\figures\01_actual_vs_predicted.png
+- C:\Users\Administrator\Downloads\ASM Machine Learning\reports\figures\02_residuals_distribution.png
+- C:\Users\Administrator\Downloads\ASM Machine Learning\reports\figures\03_residuals_vs_predicted.png
+- C:\Users\Administrator\Downloads\ASM Machine Learning\reports\figures\04_top_coefficients.png
+
+==========================================================================================
+6. TỔNG KẾT GIAI ĐOẠN 1 & HƯỚNG CẢI THIỆN CHO GIAI ĐOẠN 2
+==========================================================================================
+- Mốc chuẩn Baseline (Linear Regression trên 79 features gốc -> 237 cột, target USD):
+  * Val RMSE = $29,695.31 | Val MAE = $19,716.26 | Val R² = 0.8850 | Val RMSLE = 0.1960
+- Các hướng cải tiến trọng tâm cho Giai đoạn 2:
+  1. Biến đổi log biến mục tiêu: áp dụng np.log1p(SalePrice) để giảm Skewness (1.88 -> 0.12) và tối ưu trực tiếp sai số tương đối (RMSLE), hạn chế bị chi phối bởi phân khúc nhà siêu cao.
+  2. Regularization (Ridge, Lasso, ElasticNet): kiểm soát đa cộng tuyến (29 bậc suy biến) và thu nhỏ trọng số của các nhãn One-Hot hiếm để giảm khoảng cách Train-Val (Overfitting).
+  3. Feature Engineering & Selection: tạo các đặc trưng tổng hợp có ý nghĩa bất động sản (TotalSF, HouseAge, RemodAge, TotalBath, HasPool/HasGarage) và gom nhóm/lọc các nhãn quá hiếm.
+  4. Thử nghiệm các mô hình phi tuyến & Ensemble (Random Forest, Gradient Boosting, XGBoost/LightGBM) để nắm bắt tương tác phi tuyến giữa chất lượng, khu vực và diện tích.

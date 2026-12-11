@@ -1,0 +1,68 @@
+BÁO CÁO HUẤN LUYỆN MÔ HÌNH CƠ SỞ - TASK 4 (LINEAR REGRESSION)
+
+==========================================================================================
+1. HUẤN LUYỆN & CHẨN ĐOÁN ĐỘ ỔN ĐỊNH HỆ SỐ (STABILITY DIAGNOSTICS)
+==========================================================================================
+- Mô hình: sklearn.linear_model.LinearRegression (OLS)
+- Dữ liệu huấn luyện: 1,166 mẫu x 237 cột | Thời gian fit: 0.0459 giây
+- Hạng ma trận (matrix_rank): 208 / 237 (rank_deficiency = 29 do đa cộng tuyến cấu trúc)
+- Chỉ số điều kiện (condition_number): 6.993e+17
+- Cột có phương sai = 0 trên Train 80%: 0 ([])
+- Hệ số chặn (intercept_): 128,593.81 USD
+- Thống kê trọng số (coef_): Min = -58,460.55 | Max = 51,115.30 | Max(|coef|) = 58,460.55 | L2-norm = 203,775.41
+- Số hệ số vượt ngưỡng cảnh báo (|coef| > 500,000 USD): 0
+
+--- Top 10 hệ số DƯƠNG lớn nhất (USD) ---
+             feature  coef_usd
+   Exterior1st_Stone  51115.30
+     Condition2_PosA  47900.82
+ Exterior2nd_ImStucc  45780.19
+    RoofMatl_WdShngl  39236.23
+Neighborhood_StoneBr  34228.52
+    MiscFeature_Othr  34195.04
+      RoofStyle_Shed  26446.64
+        Heating_Wall  22933.58
+    Utilities_AllPub  22417.89
+Neighborhood_NridgHt  21318.80
+
+--- Top 10 hệ số ÂM lớn nhất (USD) ---
+            feature  coef_usd
+Exterior1st_ImStucc -58460.55
+   MiscFeature_TenC -55938.14
+       Heating_OthW -36601.17
+    Condition2_PosN -34969.41
+    Condition2_RRAe -34952.37
+    Foundation_Wood -34840.05
+  Exterior2nd_Other -24859.67
+   MSZoning_C (all) -23170.02
+   Utilities_NoSeWa -22417.89
+   RoofMatl_Tar&Grv -22134.08
+
+==========================================================================================
+2. KIỂM TRA PHÂN PHỐI GIÁ DỰ ĐOÁN (CLIP >= 0.0 USD)
+==========================================================================================
+- Train 80% (n=1,166): âm trước clip=0 (raw_min=16,913.43) | Sau clip -> Min=16,913.43 | Median=165,914.25 | Mean=181,457.09 | Max=643,708.86
+- Val   20% (n=292): âm trước clip=0 (raw_min=13,507.21) | Sau clip -> Min=13,507.21 | Median=156,692.93 | Mean=177,284.44 | Max=576,214.89
+- Test      (n=1,459): âm trước clip=0 (raw_min=12,220.43) | Sau clip -> Min=12,220.43 | Median=159,429.19 | Mean=178,370.55 | Max=781,812.72
+
+==========================================================================================
+3. KIỂM CHỨNG LƯU & TẢI TRỌN BỘ ARTIFACT (.JOBLIB)
+==========================================================================================
+- Đường dẫn model bundle: C:\Users\Administrator\Downloads\ASM Machine Learning\models\baseline_linear_regression.joblib
+- Kiểm tra suy luận end-to-end từ raw_test sau khi tải lại bundle: khớp 100% = True (max_abs_diff = 0.000e+00)
+
+==========================================================================================
+4. KIỂM CHỨNG FILE DỰ ĐOÁN TEST (SUBMISSION)
+==========================================================================================
+- Đường dẫn file: C:\Users\Administrator\Downloads\ASM Machine Learning\outputs\baseline_submission.csv
+- Kích thước: 1,459 dòng x 2 cột | Tên cột: ['Id', 'SalePrice']
+- Phạm vi Id: [1461 .. 2919] | NaN: 0
+- Đối chiếu với sample_submission.csv: columns_match=True, row_count_match=True, id_exact_match=True
+
+--- 5 dòng đầu của outputs/baseline_submission.csv ---
+  Id     SalePrice
+1461 117121.801058
+1462 157462.323046
+1463 178044.188972
+1464 178102.438782
+1465 229382.097531

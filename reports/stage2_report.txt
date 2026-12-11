@@ -1,0 +1,42 @@
+BÁO CÁO TỐI ƯU HÓA & HOÀN THIỆN DỰ ÁN - GIAI ĐOẠN 2
+Thời điểm chạy: 2026-12-10T08:51:02
+================================================================================================
+1. BẢNG SO SÁNH HIỆU SUẤT CÁC MÔ HÌNH (TRÊN CÙNG TẬP TRAIN 80% / VAL 20%, RANDOM_STATE=42)
+================================================================================================
+                       Model    CV_RMSE  Train_RMSE   Val_RMSE    Val_MAE  Val_MAPE_pct  Val_R2  Val_RMSLE  Search_Time_s
+                       Ridge 19671.6029  16920.4768 21608.0670 14490.1420        8.9368  0.9391     0.1272           2.99
+           Gradient Boosting 22026.1828   7432.2824 24166.1914 14888.8036        8.8614  0.9239     0.1277          36.22
+               Random Forest 24952.8340   9472.5147 27404.5622 16254.8804        9.7147  0.9021     0.1420          69.02
+Baseline (Linear Regression)        NaN  20176.1032 29695.3078 19716.2581       12.0427  0.8850     0.1960           0.00
+               Decision Tree 34266.9904  25194.3401 31157.2588 22094.1908       13.4786  0.8734     0.1774          23.34
+                         KNN 31741.1160      0.0000 33656.8926 19185.0709       11.4637  0.8523     0.1704          22.06
+
+================================================================================================
+2. SIÊU THAM SỐ TỐI ƯU TỪ GRIDSEARCHCV (5-FOLD CV)
+================================================================================================
+- KNN: {'n_neighbors': 5, 'p': 1, 'weights': 'distance'}
+- Decision Tree: {'max_depth': 5, 'min_samples_leaf': 3, 'min_samples_split': 10}
+- Random Forest: {'max_depth': None, 'max_features': 0.5, 'min_samples_leaf': 1, 'n_estimators': 300}
+- Ridge: {'alpha': 15.0}
+- Gradient Boosting: {'learning_rate': 0.1, 'max_depth': 3, 'n_estimators': 300, 'subsample': 0.8}
+
+================================================================================================
+3. MÔ HÌNH TỐT NHẤT ĐƯỢC CHỌN: Ridge
+================================================================================================
+- Val RMSE: $21,608.07 (giảm 27.23% so với Baseline $29,695.31)
+- Val MAE:  $14,490.14 (Baseline: $19,716.26)
+- Val R²:   0.9391 (Baseline: 0.8850)
+- Val RMSLE:0.1272 (giảm 35.09% so với Baseline 0.1960)
+
+--- Sai số Validation theo 3 phân khúc giá ---
+                      Segment  Count  RMSE (USD)  MAE (USD)  MAPE (%)  Mean_Bias (True-Pred)
+            1. Thấp (< $130k)     83    13751.79    9820.70     12.08               -3869.33
+2. Trung bình ($130k - $214k)    141    16616.25   11993.35      7.45                -546.97
+             3. Cao (> $214k)     68    34664.56   25366.78      8.19                7455.33
+
+================================================================================================
+4. ĐÓNG GÓI SẢN PHẨM & KIỂM CHỨNG
+================================================================================================
+- File mô hình Pipeline (.pkl): C:\Users\Administrator\Downloads\ASM Machine Learning\models\final_model_pipeline.pkl | Kiểm chứng nạp lại khớp 100%: True
+- File dự đoán Test (.csv):     C:\Users\Administrator\Downloads\ASM Machine Learning\outputs\final_submission.csv | Số dòng=1459, khớp sample_submission=True
+- Biểu đồ đã xuất: C:\Users\Administrator\Downloads\ASM Machine Learning\reports\figures\05_stage2_model_comparison.png, C:\Users\Administrator\Downloads\ASM Machine Learning\reports\figures\06_best_model_actual_vs_predicted.png, C:\Users\Administrator\Downloads\ASM Machine Learning\reports\figures\07_best_model_residuals.png, C:\Users\Administrator\Downloads\ASM Machine Learning\reports\figures\08_best_model_feature_importance.png

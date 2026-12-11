@@ -1,0 +1,517 @@
+BÁO CÁO KHÁM PHÁ DỮ LIỆU THỰC TẾ - TASK 1 (AMES HOUSING)
+
+==========================================================================================
+1. KÍCH THƯỚC DỮ LIỆU (SHAPE) & KIỂM TRA TRÙNG LẶP
+==========================================================================================
+- train.csv shape: 1,460 dòng x 81 cột
+- test.csv  shape: 1,459 dòng x 80 cột
+- Phạm vi Id: train [1 .. 1460], test [1461 .. 2919]
+- Dòng trùng lặp hoàn toàn: train = 0, test = 0
+- Dòng trùng lặp (bỏ qua 'Id'): train = 0, test = 0
+
+==========================================================================================
+2. KIỂM TRA SCHEMA, KIỂU DỮ LIỆU & PANDAS INFO()
+==========================================================================================
+- Số lượng features: train = 79, test = 79
+- Tính duy nhất của 'Id': train_unique=True (null=0), test_unique=True (null=0), overlap=0
+- Thứ tự cột features khớp nhau: True
+- Cột có ở train nhưng thiếu ở test: []
+- Cột dư ở test: []
+- Kiểm tra sample_submission.csv: shape=(1459, 2), columns_match=True, row_count_match_test=True, id_exact_match_test=True
+
+- Số cột bị lệch dtype giữa train và test: 8
+      column train_dtype test_dtype
+  BsmtFinSF1       int64    float64
+  BsmtFinSF2       int64    float64
+   BsmtUnfSF       int64    float64
+ TotalBsmtSF       int64    float64
+BsmtFullBath       int64    float64
+BsmtHalfBath       int64    float64
+  GarageCars       int64    float64
+  GarageArea       int64    float64
+
+- Tổng hợp số cột theo kiểu dữ liệu (train.csv):
+object     43
+int64      35
+float64     3
+
+- Tổng hợp số cột theo kiểu dữ liệu (test.csv):
+object     43
+int64      26
+float64    11
+
+--- train_df.info() ---
+<class 'pandas.core.frame.DataFrame'>
+RangeIndex: 1460 entries, 0 to 1459
+Data columns (total 81 columns):
+ #   Column         Non-Null Count  Dtype  
+---  ------         --------------  -----  
+ 0   Id             1460 non-null   int64  
+ 1   MSSubClass     1460 non-null   int64  
+ 2   MSZoning       1460 non-null   object 
+ 3   LotFrontage    1201 non-null   float64
+ 4   LotArea        1460 non-null   int64  
+ 5   Street         1460 non-null   object 
+ 6   Alley          91 non-null     object 
+ 7   LotShape       1460 non-null   object 
+ 8   LandContour    1460 non-null   object 
+ 9   Utilities      1460 non-null   object 
+ 10  LotConfig      1460 non-null   object 
+ 11  LandSlope      1460 non-null   object 
+ 12  Neighborhood   1460 non-null   object 
+ 13  Condition1     1460 non-null   object 
+ 14  Condition2     1460 non-null   object 
+ 15  BldgType       1460 non-null   object 
+ 16  HouseStyle     1460 non-null   object 
+ 17  OverallQual    1460 non-null   int64  
+ 18  OverallCond    1460 non-null   int64  
+ 19  YearBuilt      1460 non-null   int64  
+ 20  YearRemodAdd   1460 non-null   int64  
+ 21  RoofStyle      1460 non-null   object 
+ 22  RoofMatl       1460 non-null   object 
+ 23  Exterior1st    1460 non-null   object 
+ 24  Exterior2nd    1460 non-null   object 
+ 25  MasVnrType     588 non-null    object 
+ 26  MasVnrArea     1452 non-null   float64
+ 27  ExterQual      1460 non-null   object 
+ 28  ExterCond      1460 non-null   object 
+ 29  Foundation     1460 non-null   object 
+ 30  BsmtQual       1423 non-null   object 
+ 31  BsmtCond       1423 non-null   object 
+ 32  BsmtExposure   1422 non-null   object 
+ 33  BsmtFinType1   1423 non-null   object 
+ 34  BsmtFinSF1     1460 non-null   int64  
+ 35  BsmtFinType2   1422 non-null   object 
+ 36  BsmtFinSF2     1460 non-null   int64  
+ 37  BsmtUnfSF      1460 non-null   int64  
+ 38  TotalBsmtSF    1460 non-null   int64  
+ 39  Heating        1460 non-null   object 
+ 40  HeatingQC      1460 non-null   object 
+ 41  CentralAir     1460 non-null   object 
+ 42  Electrical     1459 non-null   object 
+ 43  1stFlrSF       1460 non-null   int64  
+ 44  2ndFlrSF       1460 non-null   int64  
+ 45  LowQualFinSF   1460 non-null   int64  
+ 46  GrLivArea      1460 non-null   int64  
+ 47  BsmtFullBath   1460 non-null   int64  
+ 48  BsmtHalfBath   1460 non-null   int64  
+ 49  FullBath       1460 non-null   int64  
+ 50  HalfBath       1460 non-null   int64  
+ 51  BedroomAbvGr   1460 non-null   int64  
+ 52  KitchenAbvGr   1460 non-null   int64  
+ 53  KitchenQual    1460 non-null   object 
+ 54  TotRmsAbvGrd   1460 non-null   int64  
+ 55  Functional     1460 non-null   object 
+ 56  Fireplaces     1460 non-null   int64  
+ 57  FireplaceQu    770 non-null    object 
+ 58  GarageType     1379 non-null   object 
+ 59  GarageYrBlt    1379 non-null   float64
+ 60  GarageFinish   1379 non-null   object 
+ 61  GarageCars     1460 non-null   int64  
+ 62  GarageArea     1460 non-null   int64  
+ 63  GarageQual     1379 non-null   object 
+ 64  GarageCond     1379 non-null   object 
+ 65  PavedDrive     1460 non-null   object 
+ 66  WoodDeckSF     1460 non-null   int64  
+ 67  OpenPorchSF    1460 non-null   int64  
+ 68  EnclosedPorch  1460 non-null   int64  
+ 69  3SsnPorch      1460 non-null   int64  
+ 70  ScreenPorch    1460 non-null   int64  
+ 71  PoolArea       1460 non-null   int64  
+ 72  PoolQC         7 non-null      object 
+ 73  Fence          281 non-null    object 
+ 74  MiscFeature    54 non-null     object 
+ 75  MiscVal        1460 non-null   int64  
+ 76  MoSold         1460 non-null   int64  
+ 77  YrSold         1460 non-null   int64  
+ 78  SaleType       1460 non-null   object 
+ 79  SaleCondition  1460 non-null   object 
+ 80  SalePrice      1460 non-null   int64  
+dtypes: float64(3), int64(35), object(43)
+memory usage: 924.0+ KB
+
+--- test_df.info() ---
+<class 'pandas.core.frame.DataFrame'>
+RangeIndex: 1459 entries, 0 to 1458
+Data columns (total 80 columns):
+ #   Column         Non-Null Count  Dtype  
+---  ------         --------------  -----  
+ 0   Id             1459 non-null   int64  
+ 1   MSSubClass     1459 non-null   int64  
+ 2   MSZoning       1455 non-null   object 
+ 3   LotFrontage    1232 non-null   float64
+ 4   LotArea        1459 non-null   int64  
+ 5   Street         1459 non-null   object 
+ 6   Alley          107 non-null    object 
+ 7   LotShape       1459 non-null   object 
+ 8   LandContour    1459 non-null   object 
+ 9   Utilities      1457 non-null   object 
+ 10  LotConfig      1459 non-null   object 
+ 11  LandSlope      1459 non-null   object 
+ 12  Neighborhood   1459 non-null   object 
+ 13  Condition1     1459 non-null   object 
+ 14  Condition2     1459 non-null   object 
+ 15  BldgType       1459 non-null   object 
+ 16  HouseStyle     1459 non-null   object 
+ 17  OverallQual    1459 non-null   int64  
+ 18  OverallCond    1459 non-null   int64  
+ 19  YearBuilt      1459 non-null   int64  
+ 20  YearRemodAdd   1459 non-null   int64  
+ 21  RoofStyle      1459 non-null   object 
+ 22  RoofMatl       1459 non-null   object 
+ 23  Exterior1st    1458 non-null   object 
+ 24  Exterior2nd    1458 non-null   object 
+ 25  MasVnrType     565 non-null    object 
+ 26  MasVnrArea     1444 non-null   float64
+ 27  ExterQual      1459 non-null   object 
+ 28  ExterCond      1459 non-null   object 
+ 29  Foundation     1459 non-null   object 
+ 30  BsmtQual       1415 non-null   object 
+ 31  BsmtCond       1414 non-null   object 
+ 32  BsmtExposure   1415 non-null   object 
+ 33  BsmtFinType1   1417 non-null   object 
+ 34  BsmtFinSF1     1458 non-null   float64
+ 35  BsmtFinType2   1417 non-null   object 
+ 36  BsmtFinSF2     1458 non-null   float64
+ 37  BsmtUnfSF      1458 non-null   float64
+ 38  TotalBsmtSF    1458 non-null   float64
+ 39  Heating        1459 non-null   object 
+ 40  HeatingQC      1459 non-null   object 
+ 41  CentralAir     1459 non-null   object 
+ 42  Electrical     1459 non-null   object 
+ 43  1stFlrSF       1459 non-null   int64  
+ 44  2ndFlrSF       1459 non-null   int64  
+ 45  LowQualFinSF   1459 non-null   int64  
+ 46  GrLivArea      1459 non-null   int64  
+ 47  BsmtFullBath   1457 non-null   float64
+ 48  BsmtHalfBath   1457 non-null   float64
+ 49  FullBath       1459 non-null   int64  
+ 50  HalfBath       1459 non-null   int64  
+ 51  BedroomAbvGr   1459 non-null   int64  
+ 52  KitchenAbvGr   1459 non-null   int64  
+ 53  KitchenQual    1458 non-null   object 
+ 54  TotRmsAbvGrd   1459 non-null   int64  
+ 55  Functional     1457 non-null   object 
+ 56  Fireplaces     1459 non-null   int64  
+ 57  FireplaceQu    729 non-null    object 
+ 58  GarageType     1383 non-null   object 
+ 59  GarageYrBlt    1381 non-null   float64
+ 60  GarageFinish   1381 non-null   object 
+ 61  GarageCars     1458 non-null   float64
+ 62  GarageArea     1458 non-null   float64
+ 63  GarageQual     1381 non-null   object 
+ 64  GarageCond     1381 non-null   object 
+ 65  PavedDrive     1459 non-null   object 
+ 66  WoodDeckSF     1459 non-null   int64  
+ 67  OpenPorchSF    1459 non-null   int64  
+ 68  EnclosedPorch  1459 non-null   int64  
+ 69  3SsnPorch      1459 non-null   int64  
+ 70  ScreenPorch    1459 non-null   int64  
+ 71  PoolArea       1459 non-null   int64  
+ 72  PoolQC         3 non-null      object 
+ 73  Fence          290 non-null    object 
+ 74  MiscFeature    51 non-null     object 
+ 75  MiscVal        1459 non-null   int64  
+ 76  MoSold         1459 non-null   int64  
+ 77  YrSold         1459 non-null   int64  
+ 78  SaleType       1458 non-null   object 
+ 79  SaleCondition  1459 non-null   object 
+dtypes: float64(11), int64(26), object(43)
+memory usage: 912.0+ KB
+
+==========================================================================================
+3. PHÂN PHỐI BIẾN MỤC TIÊU (SalePrice)
+==========================================================================================
+- Kiểu dữ liệu: int64 | Số mẫu: 1,460
+- Giá trị thiếu (NaN): 0 | Giá trị <= 0: 0
+- Min: 34,900.00 | Mean: 180,921.20 | Median: 163,000.00 | Max: 755,000.00 | Std: 79,442.50
+- Độ lệch (Skewness): 1.8829 | Độ nhọn (Kurtosis): 6.5363
+- Sau biến đổi thử nghiệm np.log1p(SalePrice) (tham khảo cho các bước sau): Skewness = 0.1213, Kurtosis = 0.8095
+- Các phân vị (USD): P01=61,816 | P05=88,000 | P25=129,975 | P50=163,000 | P75=214,000 | P95=326,100 | P99=442,567
+
+==========================================================================================
+4. THỐNG KÊ MÔ TẢ BIẾN SỐ (NUMERIC DESCRIBE)
+==========================================================================================
+--- Tập TRAIN (36 numeric features, loại 'Id' & 'SalePrice') ---
+                count  missing       mean       std     min     50%       max  zero_pct    skew
+MSSubClass     1460.0        0     56.897    42.301    20.0    50.0     190.0     0.000   1.408
+LotFrontage    1201.0      259     70.050    24.285    21.0    69.0     313.0     0.000   2.164
+LotArea        1460.0        0  10516.828  9981.265  1300.0  9478.5  215245.0     0.000  12.208
+OverallQual    1460.0        0      6.099     1.383     1.0     6.0      10.0     0.000   0.217
+OverallCond    1460.0        0      5.575     1.113     1.0     5.0       9.0     0.000   0.693
+YearBuilt      1460.0        0   1971.268    30.203  1872.0  1973.0    2010.0     0.000  -0.613
+YearRemodAdd   1460.0        0   1984.866    20.645  1950.0  1994.0    2010.0     0.000  -0.504
+MasVnrArea     1452.0        8    103.685   181.066     0.0     0.0    1600.0    58.973   2.669
+BsmtFinSF1     1460.0        0    443.640   456.098     0.0   383.5    5644.0    31.986   1.686
+BsmtFinSF2     1460.0        0     46.549   161.319     0.0     0.0    1474.0    88.562   4.255
+BsmtUnfSF      1460.0        0    567.240   441.867     0.0   477.5    2336.0     8.082   0.920
+TotalBsmtSF    1460.0        0   1057.429   438.705     0.0   991.5    6110.0     2.534   1.524
+1stFlrSF       1460.0        0   1162.627   386.588   334.0  1087.0    4692.0     0.000   1.377
+2ndFlrSF       1460.0        0    346.992   436.528     0.0     0.0    2065.0    56.781   0.813
+LowQualFinSF   1460.0        0      5.845    48.623     0.0     0.0     572.0    98.219   9.011
+GrLivArea      1460.0        0   1515.464   525.480   334.0  1464.0    5642.0     0.000   1.367
+BsmtFullBath   1460.0        0      0.425     0.519     0.0     0.0       3.0    58.630   0.596
+BsmtHalfBath   1460.0        0      0.058     0.239     0.0     0.0       2.0    94.384   4.103
+FullBath       1460.0        0      1.565     0.551     0.0     2.0       3.0     0.616   0.037
+HalfBath       1460.0        0      0.383     0.503     0.0     0.0       2.0    62.534   0.676
+BedroomAbvGr   1460.0        0      2.866     0.816     0.0     3.0       8.0     0.411   0.212
+KitchenAbvGr   1460.0        0      1.047     0.220     0.0     1.0       3.0     0.068   4.488
+TotRmsAbvGrd   1460.0        0      6.518     1.625     2.0     6.0      14.0     0.000   0.676
+Fireplaces     1460.0        0      0.613     0.645     0.0     1.0       3.0    47.260   0.650
+GarageYrBlt    1379.0       81   1978.506    24.690  1900.0  1980.0    2010.0     0.000  -0.649
+GarageCars     1460.0        0      1.767     0.747     0.0     2.0       4.0     5.548  -0.343
+GarageArea     1460.0        0    472.980   213.805     0.0   480.0    1418.0     5.548   0.180
+WoodDeckSF     1460.0        0     94.245   125.339     0.0     0.0     857.0    52.123   1.541
+OpenPorchSF    1460.0        0     46.660    66.256     0.0    25.0     547.0    44.932   2.364
+EnclosedPorch  1460.0        0     21.954    61.119     0.0     0.0     552.0    85.753   3.090
+3SsnPorch      1460.0        0      3.410    29.317     0.0     0.0     508.0    98.356  10.304
+ScreenPorch    1460.0        0     15.061    55.757     0.0     0.0     480.0    92.055   4.122
+PoolArea       1460.0        0      2.759    40.177     0.0     0.0     738.0    99.521  14.828
+MiscVal        1460.0        0     43.489   496.123     0.0     0.0   15500.0    96.438  24.477
+MoSold         1460.0        0      6.322     2.704     1.0     6.0      12.0     0.000   0.212
+YrSold         1460.0        0   2007.816     1.328  2006.0  2008.0    2010.0     0.000   0.096
+
+--- Tập TEST (36 numeric features) ---
+                count  missing      mean       std     min     50%      max
+MSSubClass     1459.0        0    57.378    42.747    20.0    50.0    190.0
+LotFrontage    1232.0      227    68.580    22.377    21.0    67.0    200.0
+LotArea        1459.0        0  9819.161  4955.517  1470.0  9399.0  56600.0
+OverallQual    1459.0        0     6.079     1.437     1.0     6.0     10.0
+OverallCond    1459.0        0     5.554     1.114     1.0     5.0      9.0
+YearBuilt      1459.0        0  1971.358    30.390  1879.0  1973.0   2010.0
+YearRemodAdd   1459.0        0  1983.663    21.130  1950.0  1992.0   2010.0
+MasVnrArea     1444.0       15   100.709   177.626     0.0     0.0   1290.0
+BsmtFinSF1     1458.0        1   439.204   455.268     0.0   350.5   4010.0
+BsmtFinSF2     1458.0        1    52.619   176.754     0.0     0.0   1526.0
+BsmtUnfSF      1458.0        1   554.295   437.260     0.0   460.0   2140.0
+TotalBsmtSF    1458.0        1  1046.118   442.899     0.0   988.0   5095.0
+1stFlrSF       1459.0        0  1156.535   398.166   407.0  1079.0   5095.0
+2ndFlrSF       1459.0        0   325.968   420.610     0.0     0.0   1862.0
+LowQualFinSF   1459.0        0     3.544    44.043     0.0     0.0   1064.0
+GrLivArea      1459.0        0  1486.046   485.566   407.0  1432.0   5095.0
+BsmtFullBath   1457.0        2     0.434     0.531     0.0     0.0      3.0
+BsmtHalfBath   1457.0        2     0.065     0.252     0.0     0.0      2.0
+FullBath       1459.0        0     1.571     0.555     0.0     2.0      4.0
+HalfBath       1459.0        0     0.378     0.503     0.0     0.0      2.0
+BedroomAbvGr   1459.0        0     2.854     0.830     0.0     3.0      6.0
+KitchenAbvGr   1459.0        0     1.042     0.208     0.0     1.0      2.0
+TotRmsAbvGrd   1459.0        0     6.385     1.509     3.0     6.0     15.0
+Fireplaces     1459.0        0     0.581     0.647     0.0     0.0      4.0
+GarageYrBlt    1381.0       78  1977.721    26.431  1895.0  1979.0   2207.0
+GarageCars     1458.0        1     1.766     0.776     0.0     2.0      5.0
+GarageArea     1458.0        1   472.769   217.049     0.0   480.0   1488.0
+WoodDeckSF     1459.0        0    93.175   127.745     0.0     0.0   1424.0
+OpenPorchSF    1459.0        0    48.314    68.883     0.0    28.0    742.0
+EnclosedPorch  1459.0        0    24.243    67.228     0.0     0.0   1012.0
+3SsnPorch      1459.0        0     1.794    20.208     0.0     0.0    360.0
+ScreenPorch    1459.0        0    17.064    56.610     0.0     0.0    576.0
+PoolArea       1459.0        0     1.744    30.492     0.0     0.0    800.0
+MiscVal        1459.0        0    58.168   630.807     0.0     0.0  17000.0
+MoSold         1459.0        0     6.104     2.722     1.0     6.0     12.0
+YrSold         1459.0        0  2007.770     1.302  2006.0  2008.0   2010.0
+
+- Lưu ý cột 'MSSubClass' (int nhưng là categorical): train unique=15, test unique=16, giá trị chỉ có ở test=[np.int64(150)]
+
+==========================================================================================
+5. THỐNG KÊ MÔ TẢ BIẾN PHÂN LOẠI (CATEGORICAL DESCRIBE)
+==========================================================================================
+Tổng số cột phân loại: 43
+               train_non_null  train_missing  train_unique top_value  top_pct(%)  test_missing unseen_in_test
+column                                                                                                       
+MSZoning                 1460              0             5        RL       78.84             4              -
+Street                   1460              0             2      Pave       99.59             0              -
+Alley                      91           1369             2      Grvl       54.95          1352              -
+LotShape                 1460              0             4       Reg       63.36             0              -
+LandContour              1460              0             4       Lvl       89.79             0              -
+Utilities                1460              0             2    AllPub       99.93             2              -
+LotConfig                1460              0             5    Inside       72.05             0              -
+LandSlope                1460              0             3       Gtl       94.66             0              -
+Neighborhood             1460              0            25     NAmes       15.41             0              -
+Condition1               1460              0             9      Norm       86.30             0              -
+Condition2               1460              0             8      Norm       98.97             0              -
+BldgType                 1460              0             5      1Fam       83.56             0              -
+HouseStyle               1460              0             8    1Story       49.73             0              -
+RoofStyle                1460              0             6     Gable       78.15             0              -
+RoofMatl                 1460              0             8   CompShg       98.22             0              -
+Exterior1st              1460              0            15   VinylSd       35.27             1              -
+Exterior2nd              1460              0            16   VinylSd       34.52             1              -
+MasVnrType                588            872             3   BrkFace       75.68           894              -
+ExterQual                1460              0             4        TA       62.05             0              -
+ExterCond                1460              0             5        TA       87.81             0              -
+Foundation               1460              0             6     PConc       44.32             0              -
+BsmtQual                 1423             37             4        TA       45.61            44              -
+BsmtCond                 1423             37             4        TA       92.13            45              -
+BsmtExposure             1422             38             4        No       67.02            44              -
+BsmtFinType1             1423             37             6       Unf       30.22            42              -
+BsmtFinType2             1422             38             6       Unf       88.33            42              -
+Heating                  1460              0             6      GasA       97.81             0              -
+HeatingQC                1460              0             5        Ex       50.75             0              -
+CentralAir               1460              0             2         Y       93.49             0              -
+Electrical               1459              1             5     SBrkr       91.43             0              -
+KitchenQual              1460              0             4        TA       50.34             1              -
+Functional               1460              0             7       Typ       93.15             2              -
+FireplaceQu               770            690             5        Gd       49.35           730              -
+GarageType               1379             81             6    Attchd       63.09            76              -
+GarageFinish             1379             81             3       Unf       43.87            78              -
+GarageQual               1379             81             5        TA       95.07            78              -
+GarageCond               1379             81             5        TA       96.16            78              -
+PavedDrive               1460              0             3         Y       91.78             0              -
+PoolQC                      7           1453             3        Gd       42.86          1456              -
+Fence                     281           1179             4     MnPrv       55.87          1169              -
+MiscFeature                54           1406             4      Shed       90.74          1408              -
+SaleType                 1460              0             9        WD       86.78             1              -
+SaleCondition            1460              0             6    Normal       82.05             0              -
+
+- Cảnh báo biến ít biến thiên (1 giá trị chiếm >= 95% trên train):
+            train_unique top_value  top_pct(%)
+column                                        
+Street                 2      Pave       99.59
+Utilities              2    AllPub       99.93
+Condition2             8      Norm       98.97
+RoofMatl               8   CompShg       98.22
+Heating                6      GasA       97.81
+GarageQual             5        TA       95.07
+GarageCond             5        TA       96.16
+
+==========================================================================================
+6. KIỂM KÊ GIÁ TRỊ KHUYẾT THIẾU (MISSING VALUES)
+==========================================================================================
+Tổng số cột có ít nhất 1 giá trị NaN (train hoặc test): 34
+             dtype_train  train_missing  train_pct(%)  test_missing  test_pct(%)                               classification
+column                                                                                                                       
+PoolQC            object           1453         99.52          1456        99.79  Meaningful NA (Không có tiện ích -> 'None')
+MiscFeature       object           1406         96.30          1408        96.50  Meaningful NA (Không có tiện ích -> 'None')
+Alley             object           1369         93.77          1352        92.67  Meaningful NA (Không có tiện ích -> 'None')
+Fence             object           1179         80.75          1169        80.12  Meaningful NA (Không có tiện ích -> 'None')
+MasVnrType        object            872         59.73           894        61.27  Meaningful NA (Không có tiện ích -> 'None')
+FireplaceQu       object            690         47.26           730        50.03  Meaningful NA (Không có tiện ích -> 'None')
+GarageFinish      object             81          5.55            78         5.35  Meaningful NA (Không có tiện ích -> 'None')
+GarageQual        object             81          5.55            78         5.35  Meaningful NA (Không có tiện ích -> 'None')
+GarageCond        object             81          5.55            78         5.35  Meaningful NA (Không có tiện ích -> 'None')
+GarageType        object             81          5.55            76         5.21  Meaningful NA (Không có tiện ích -> 'None')
+BsmtExposure      object             38          2.60            44         3.02  Meaningful NA (Không có tiện ích -> 'None')
+BsmtFinType2      object             38          2.60            42         2.88  Meaningful NA (Không có tiện ích -> 'None')
+BsmtCond          object             37          2.53            45         3.08  Meaningful NA (Không có tiện ích -> 'None')
+BsmtQual          object             37          2.53            44         3.02  Meaningful NA (Không có tiện ích -> 'None')
+BsmtFinType1      object             37          2.53            42         2.88  Meaningful NA (Không có tiện ích -> 'None')
+LotFrontage      float64            259         17.74           227        15.56           True Missing (Cần Impute ở Task 2)
+GarageYrBlt      float64             81          5.55            78         5.35           True Missing (Cần Impute ở Task 2)
+MasVnrArea       float64              8          0.55            15         1.03           True Missing (Cần Impute ở Task 2)
+Electrical        object              1          0.07             0         0.00           True Missing (Cần Impute ở Task 2)
+MSZoning          object              0          0.00             4         0.27           True Missing (Cần Impute ở Task 2)
+Utilities         object              0          0.00             2         0.14           True Missing (Cần Impute ở Task 2)
+BsmtFullBath       int64              0          0.00             2         0.14           True Missing (Cần Impute ở Task 2)
+BsmtHalfBath       int64              0          0.00             2         0.14           True Missing (Cần Impute ở Task 2)
+Functional        object              0          0.00             2         0.14           True Missing (Cần Impute ở Task 2)
+Exterior1st       object              0          0.00             1         0.07           True Missing (Cần Impute ở Task 2)
+Exterior2nd       object              0          0.00             1         0.07           True Missing (Cần Impute ở Task 2)
+BsmtFinSF1         int64              0          0.00             1         0.07           True Missing (Cần Impute ở Task 2)
+BsmtFinSF2         int64              0          0.00             1         0.07           True Missing (Cần Impute ở Task 2)
+BsmtUnfSF          int64              0          0.00             1         0.07           True Missing (Cần Impute ở Task 2)
+TotalBsmtSF        int64              0          0.00             1         0.07           True Missing (Cần Impute ở Task 2)
+KitchenQual       object              0          0.00             1         0.07           True Missing (Cần Impute ở Task 2)
+GarageCars         int64              0          0.00             1         0.07           True Missing (Cần Impute ở Task 2)
+GarageArea         int64              0          0.00             1         0.07           True Missing (Cần Impute ở Task 2)
+SaleType          object              0          0.00             1         0.07           True Missing (Cần Impute ở Task 2)
+
+==========================================================================================
+7. DẤU HIỆU NGOẠI LỆ (OUTLIERS) & BẤT THƯỜNG NGHIỆP VỤ
+==========================================================================================
+--- Bảng phát hiện ngoại lệ theo IQR trên tập TRAIN (sắp xếp theo mức cực đoan 3.0xIQR) ---
+(Lưu ý: Các cột có zero_pct > 75% như PoolArea, EnclosedPorch bị IQR gắn cờ do Q1=Q3=0)
+               corr_SalePrice      min         Q1         Q3       max  zero_pct(%)  outliers_1.5IQR  outliers_3.0IQR
+column                                                                                                               
+EnclosedPorch         -0.1286      0.0       0.00       0.00     552.0         85.8              208              208
+BsmtFinSF2            -0.0114      0.0       0.00       0.00    1474.0         88.6              167              167
+ScreenPorch            0.1114      0.0       0.00       0.00     480.0         92.1              116              116
+BsmtHalfBath          -0.0168      0.0       0.00       0.00       2.0         94.4               82               82
+KitchenAbvGr          -0.1359      0.0       1.00       1.00       3.0          0.1               68               68
+MiscVal               -0.0212      0.0       0.00       0.00   15500.0         96.4               52               52
+LotArea                0.2638   1300.0    7553.50   11601.50  215245.0          0.0               69               34
+LowQualFinSF          -0.0256      0.0       0.00       0.00     572.0         98.2               26               26
+MasVnrArea             0.4775      0.0       0.00     166.00    1600.0         59.3               96               25
+3SsnPorch              0.0446      0.0       0.00       0.00     508.0         98.4               24               24
+OpenPorchSF            0.3159      0.0       0.00      68.00     547.0         44.9               77               18
+LotFrontage            0.3518     21.0      59.00      80.00     313.0          0.0               88               12
+SalePrice              1.0000  34900.0  129975.00  214000.00  755000.0          0.0               61               12
+PoolArea               0.0924      0.0       0.00       0.00     738.0         99.5                7                7
+TotalBsmtSF            0.6136      0.0     795.75    1298.25    6110.0          2.5               61                5
+GrLivArea              0.7086    334.0    1129.50    1776.75    5642.0          0.0               31                4
+WoodDeckSF             0.3244      0.0       0.00     168.00     857.0         52.1               32                3
+GarageArea             0.6234      0.0     334.50     576.00    1418.0          5.5               21                3
+1stFlrSF               0.6059    334.0     882.00    1391.25    4692.0          0.0               20                3
+OverallCond           -0.0779      1.0       5.00       6.00       9.0          0.0              125                1
+BedroomAbvGr           0.1682      0.0       2.00       3.00       8.0          0.4               35                1
+TotRmsAbvGrd           0.5337      2.0       5.00       7.00      14.0          0.0               30                1
+BsmtFinSF1             0.3864      0.0       0.00     712.25    5644.0         32.0                7                1
+BsmtUnfSF              0.2145      0.0     223.00     808.00    2336.0          8.1               29                0
+YearBuilt              0.5229   1872.0    1954.00    2000.00    2010.0          0.0                7                0
+Fireplaces             0.4669      0.0       0.00       1.00       3.0         47.3                5                0
+GarageCars             0.6404      0.0       1.00       2.00       4.0          5.5                5                0
+OverallQual            0.7910      1.0       5.00       7.00      10.0          0.0                2                0
+2ndFlrSF               0.3193      0.0       0.00     728.00    2065.0         56.8                2                0
+BsmtFullBath           0.2271      0.0       0.00       1.00       3.0         58.6                1                0
+YearRemodAdd           0.5071   1950.0    1967.00    2004.00    2010.0          0.0                0                0
+FullBath               0.5607      0.0       1.00       2.00       3.0          0.6                0                0
+HalfBath               0.2841      0.0       0.00       1.00       2.0         62.5                0                0
+GarageYrBlt            0.4864   1900.0    1961.00    2002.00    2010.0          0.0                0                0
+MoSold                 0.0464      1.0       5.00       8.00      12.0          0.0                0                0
+YrSold                -0.0289   2006.0    2007.00    2009.00    2010.0          0.0                0                0
+
+--- Top 5 giá trị cao nhất ở các biến quan trọng có tương quan mạnh với SalePrice ---
+
+Top 5 'GrLivArea' cao nhất (corr=0.709):
+  Id  GrLivArea  OverallQual  SalePrice
+1299       5642           10     160000
+ 524       4676           10     184750
+1183       4476           10     745000
+ 692       4316           10     755000
+1170       3627           10     625000
+
+Top 5 'GarageArea' cao nhất (corr=0.623):
+  Id  GarageArea  OverallQual  SalePrice
+1299        1418           10     160000
+ 582        1390            8     253293
+1191        1356            4     168000
+1062        1248            3      81000
+ 826        1220           10     385000
+
+Top 5 'TotalBsmtSF' cao nhất (corr=0.614):
+  Id  TotalBsmtSF  OverallQual  SalePrice
+1299         6110           10     160000
+ 333         3206            8     284000
+ 497         3200            8     430000
+ 524         3138           10     184750
+ 441         3094           10     555000
+
+Top 5 '1stFlrSF' cao nhất (corr=0.606):
+  Id  1stFlrSF  OverallQual  SalePrice
+1299      4692           10     160000
+ 497      3228            8     430000
+ 524      3138           10     184750
+1025      2898            8     287000
+1374      2633           10     466500
+
+Top 5 'YearBuilt' cao nhất (corr=0.523):
+ Id  YearBuilt  OverallQual  SalePrice
+379       2010            9     394432
+ 88       2009            6     164500
+104       2009            7     198900
+158       2009            8     269500
+212       2009            6     186000
+
+Top 5 'LotArea' cao nhất (corr=0.264):
+ Id  LotArea  OverallQual  SalePrice
+314   215245            7     375000
+336   164660            5     228950
+250   159000            6     277000
+707   115149            7     302000
+452    70761            7     280000
+
+--- Kiểm tra logic nghiệp vụ (Sanity Checks) ---
+[train.csv] Phát hiện bất thường:
+  * YearRemodAdd > YrSold (1 dòng): [{'Id': 524, 'YearRemodAdd': 2008, 'YrSold': 2007}]
+[test.csv] Phát hiện bất thường:
+  * YearBuilt > YrSold (1 dòng): [{'Id': 2550, 'YearBuilt': 2008, 'YrSold': 2007}]
+  * YearRemodAdd > YrSold (2 dòng): [{'Id': 2296, 'YearRemodAdd': 2008, 'YrSold': 2007}, {'Id': 2550, 'YearRemodAdd': 2009, 'YrSold': 2007}]
+  * GarageYrBlt > YrSold (2 dòng): [{'Id': 2550, 'GarageYrBlt': 2008.0, 'YrSold': 2007}, {'Id': 2593, 'GarageYrBlt': 2207.0, 'YrSold': 2007}]

@@ -1,0 +1,88 @@
+BÁO CÁO KIỂM CHỨNG LÀM SẠCH DỮ LIỆU - TASK 2 (AMES HOUSING)
+
+==========================================================================================
+1. CHIA TẬP TRAIN/VALIDATION & LỌC OUTLIERS (CHỈ TRÊN TRAIN 80%)
+==========================================================================================
+- Cấu hình: VAL_SIZE = 0.2, RANDOM_STATE = 42
+- train.csv gốc: 1,460 dòng x 81 cột
+- Train 80% trước lọc outlier: 1,168 dòng
+- Validation 20% (giữ nguyên không lọc outlier): 292 dòng
+- test.csv (giữ nguyên toàn bộ dòng): 1,459 dòng
+
+- Số dòng outlier bị loại khỏi Train 80%: 2
+  Id  GrLivArea  TotalBsmtSF  OverallQual  SalePrice
+ 524       4676         3138           10     184750
+1299       5642         6110           10     160000
+- Điểm cực đoan (GrLivArea > 4000 & SalePrice < 300000) nằm trong Validation 20% (được GIỮ NGUYÊN để đánh giá khách quan): 0
+- Train 80% sau lọc outlier: 1,166 dòng x 81 cột
+
+==========================================================================================
+2. KIỂM TRA MISSING VALUES SAU KHI LÀM SẠCH (PHẢI = 0)
+==========================================================================================
+- Tổng số ô NaN còn lại trên Train 80% clean: 0
+- Tổng số ô NaN còn lại trên Validation 20% clean: 0
+- Tổng số ô NaN còn lại trên Test clean: 0
+
+==========================================================================================
+3. KIỂM TRA ĐỒNG BỘ SCHEMA & DTYPE GIỮA TRAIN / VAL / TEST
+==========================================================================================
+- Khớp danh sách & thứ tự 79 features: Train==Val: True, Train==Test: True
+- Số cột bị lệch dtype giữa Train / Val / Test: 0
+
+==========================================================================================
+4. KIỂM TOÁN CÁC TRƯỜNG HỢP ĐẶC BIỆT & THAM SỐ HỌC TỪ TRAIN 80%
+==========================================================================================
+- Kiểm tra Id = 2593 (test.csv) trước và sau khi sửa lỗi năm 2207.0:
+  Trước: [{'Id': 2593, 'YearBuilt': 2006, 'GarageYrBlt': 2207.0, 'YrSold': 2007}]
+  Sau:   [{'Id': 2593, 'YearBuilt': 2006, 'GarageYrBlt': 2006.0, 'YrSold': 2007}]
+
+- Kiểm tra mẫu 3 dòng không có Garage trên test_clean (GarageYrBlt == YearBuilt, Cars/Area == 0):
+  Id GarageType  YearBuilt  GarageYrBlt  GarageCars  GarageArea
+1514       None       1962       1962.0         0.0         0.0
+1532       None       1920       1920.0         0.0         0.0
+1540       None       1910       1910.0         0.0         0.0
+
+- Kiểm tra các dòng test có GarageType nhưng thiếu chi tiết ([2127, 2577]) sau khi làm sạch:
+  Id GarageType  GarageYrBlt GarageFinish GarageQual  GarageCars  GarageArea
+2127     Detchd       1978.0         None       None         1.0       360.0
+2577     Detchd       1978.0         None       None         2.0       481.5
+
+- Thống kê LotFrontage trước vs sau Impute theo Neighborhood (chỉ fit trên Train 80%):
+  Số Neighborhood học được median: 25 | Global fallback median (Train 80%): 70.00
+  * Train 80%: Before(mean=70.34, std=24.90, missing=217) -> After(mean=70.17, std=21.71, missing=0)
+  * Val 20%: Before(mean=68.93, std=21.81, missing=42) -> After(mean=69.00, std=20.57, missing=0)
+  * Test: Before(mean=68.58, std=22.38, missing=227) -> After(mean=68.89, std=20.94, missing=0)
+
+- Giá trị fallback học từ Train 80% dùng cho các cột thiếu ở Test:
+      column             type fill_value
+    MSZoning categorical_mode         RL
+       Alley categorical_mode       None
+   Utilities categorical_mode     AllPub
+ Exterior1st categorical_mode    VinylSd
+ Exterior2nd categorical_mode    VinylSd
+  MasVnrType categorical_mode       None
+  MasVnrArea   numeric_median        0.0
+    BsmtQual categorical_mode         TA
+    BsmtCond categorical_mode         TA
+BsmtExposure categorical_mode         No
+BsmtFinType1 categorical_mode        Unf
+  BsmtFinSF1   numeric_median      384.0
+BsmtFinType2 categorical_mode        Unf
+  BsmtFinSF2   numeric_median        0.0
+   BsmtUnfSF   numeric_median      480.0
+ TotalBsmtSF   numeric_median      995.0
+BsmtFullBath   numeric_median        0.0
+BsmtHalfBath   numeric_median        0.0
+ KitchenQual categorical_mode         TA
+  Functional categorical_mode        Typ
+ FireplaceQu categorical_mode       None
+  GarageType categorical_mode     Attchd
+GarageFinish categorical_mode        Unf
+  GarageCars   numeric_median        2.0
+  GarageArea   numeric_median      481.5
+  GarageQual categorical_mode         TA
+  GarageCond categorical_mode         TA
+      PoolQC categorical_mode       None
+       Fence categorical_mode       None
+ MiscFeature categorical_mode       None
+    SaleType categorical_mode         WD
