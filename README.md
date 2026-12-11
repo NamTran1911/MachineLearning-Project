@@ -16,7 +16,7 @@ Mục tiêu của dự án là hoàn thành quy trình tiền xử lý, huấn l
 Giai đoạn 2 sử dụng `Ridge Regression` kết hợp Pipeline, feature engineering và biến đổi `log1p(SalePrice)`.
 
 | Mô hình | Validation RMSE | Validation MAE | Validation R² | Validation RMSLE |
-|---|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: |
 | Ridge | 21.608,07 USD | 14.490,14 USD | 0,9391 | 0,1272 |
 | Gradient Boosting | 24.166,19 USD | 14.888,80 USD | 0,9239 | 0,1277 |
 | Random Forest | 27.404,56 USD | 16.254,88 USD | 0,9021 | 0,1420 |
